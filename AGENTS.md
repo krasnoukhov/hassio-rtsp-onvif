@@ -6,7 +6,7 @@ A Home Assistant add-on (folder `rtsp_onvif/`, slug `rtsp_onvif`) that puts RTSP
 
 - `repository.yaml`: the add-on repository's metadata.
 - `rtsp_onvif/config.yaml`: the add-on manifest (version, image, options and schema).
-- `rtsp_onvif/Dockerfile`: Debian with Python 3.12, because OpenVINO wheels need glibc. It installs ffmpeg and the DejaVu font, downloads go2rtc for `BUILD_ARCH`, and fetches Scrypted's model from Hugging Face, pinned to a commit.
+- `rtsp_onvif/Dockerfile`: Debian with Python 3.14, because OpenVINO wheels need glibc. It installs ffmpeg and the DejaVu font, downloads go2rtc for `BUILD_ARCH`, and fetches Scrypted's model from Hugging Face, pinned to a commit.
 - `rtsp_onvif/app/`: the add-on, run as `python -m app`.
   - `config.py`: option defaults, validation, the login URL, log redaction
   - `onvif.py`: PullPoint events (`Subscriptions`, `event_reply`) and fixes to go2rtc's replies (`patch`)
@@ -100,7 +100,7 @@ Home Assistant offers the update once `version` changes. Every push to `main` re
 
 ## Conventions
 
-- Python 3.12. Standard library plus numpy, and OpenVINO in the image. ruff with line length 120.
+- Python 3.14, as in the image; `.python-version` makes uv and CI use it too. `requires-python` and ruff's `target-version` still say 3.12. Standard library plus numpy, and OpenVINO in the image. ruff with line length 120.
 - Keep comments short, and only for things that aren't obvious.
 - Keep secrets, home IPs and real MACs out of the repo; use placeholders like `192.168.1.20`.
 - `CHANGELOG.md` is for users; one section per released version.
