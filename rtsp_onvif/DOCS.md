@@ -23,7 +23,24 @@ cameras:
     save_frames: true
 ```
 
-Then in Protect, use **Add device → Advanced adoption** with `<Home Assistant IP>:<onvif_port>` for each camera. Any username and password work.
+Then in Protect, use **Add device → Advanced adoption** with
+`<camera host IP>:<onvif_port>` for each camera. Any username and password work.
+
+Use a different stable host IP for each camera. On Protect 7.3.70, two
+third-party cameras advanced-adopted from the same IP can merge into one
+camera even when their ONVIF ports, reported MACs, model names, and stream
+paths differ. The add-on can run several ONVIF ports on one interface, but a
+second HA interface or multiple static addresses is needed to give Protect
+distinct camera hosts:
+
+```text
+192.168.21.2:8000  -> camera 1
+192.168.21.3:8001  -> camera 2
+192.168.21.4:8002  -> camera 3
+```
+
+Keep the addresses static or reserve them in DHCP, below/outside the dynamic
+pool when possible. Keep every `onvif_port` and reported `mac` stable as well.
 
 ## Camera settings
 
@@ -52,6 +69,6 @@ Then in Protect, use **Add device → Advanced adoption** with `<Home Assistant 
 
 - **Recording mode:** use Detections in Protect. Adaptive needs a second, low-quality stream, which these cameras don't have, so it behaves like Detections. A Protect without a drive (for example a UDR with no microSD card) only records on motion anyway.
 - **Battery cameras:** each wake shows up in the log as `camera awake ... camera asleep after N s ... max scores`. The camera typically stops sending video several seconds before it drops the connection; the add-on closes the stream after 4 s without frames. With `wake_entity`, the entity turning off closes it (`<entity> is off, closing the stream`); while Home Assistant can't be reached, a wake carries on and a sleeping camera stays asleep.
-- **Several cameras on one host:** Protect identifies cameras by MAC. The add-on reports a different MAC for each camera, so Protect adopts each `<host IP>:<onvif_port>` as its own camera (tested with two cameras on one Home Assistant Yellow).
+- **Several cameras on one host:** the add-on reports a different MAC for each camera, but a stable MAC is not sufficient on Protect 7.3.70. Advanced adoption can merge cameras that share a host IP, so use a different stable IP per camera as described above.
 - **Status:** `http://<host>:<onvif_port>/status` returns JSON: whether video is flowing, motion, scores, frame rate, and Protect's subscriptions.
 - The go2rtc API listens on `127.0.0.1:1985` (`api_port`). go2rtc's WebRTC module is off, because Home Assistant's own go2rtc uses 8555.
